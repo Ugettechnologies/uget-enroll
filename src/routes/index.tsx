@@ -65,6 +65,34 @@ function RegistrationPage() {
   const [formData, setFormData] = useState<Record<string, FormDataEntryValue>>({});
   const [enrolledStudent, setEnrolledStudent] = useState<any | null>(null);
 
+  // Automatically detect and capture referral code from URL query (?ref=BLESSED or ?referral=BLESSED)
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const searchParams = new URLSearchParams(window.location.search);
+        const refFromUrl = searchParams.get("ref") || searchParams.get("referral");
+        if (refFromUrl) {
+          const cleanRef = refFromUrl.trim().toUpperCase();
+          setFormData((prev) => ({
+            ...prev,
+            referral_code: cleanRef,
+            heard_from: prev.heard_from || "Friend/Referral",
+          }));
+          sessionStorage.setItem("uget_referral_code", cleanRef);
+        } else {
+          const storedRef = sessionStorage.getItem("uget_referral_code");
+          if (storedRef) {
+            setFormData((prev) => ({
+              ...prev,
+              referral_code: storedRef,
+              heard_from: prev.heard_from || "Friend/Referral",
+            }));
+          }
+        }
+      } catch (_) {}
+    }
+  }, []);
+
   function captureStep(form: HTMLFormElement) {
     const fd = new FormData(form);
     const next: Record<string, FormDataEntryValue> = { ...formData };
@@ -826,6 +854,11 @@ function RegistrationPage() {
                             placeholder="Optional referrer code"
                             className={inputCls}
                           />
+                          {formData.referral_code && (
+                            <p className="mt-1 text-xs text-primary font-medium flex items-center gap-1">
+                              <span>✓</span> Referral link applied: <span className="font-mono font-bold">{str(formData.referral_code)}</span>
+                            </p>
+                          )}
                         </Field>
                       </Grid>
                     </Section>

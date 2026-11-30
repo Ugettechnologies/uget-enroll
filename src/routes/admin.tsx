@@ -1347,6 +1347,124 @@ function BulkEmailModal({
   );
 }
 
+// ─── Referrer details modal (view all applicants under a referrer) ────────────
+function ReferrerDetailsModal({
+  referrer,
+  applications,
+  onClose,
+}: {
+  referrer: any;
+  applications: any[];
+  onClose: () => void;
+}) {
+  const referredApps = applications.filter(
+    (a) => a.referral_code?.trim().toUpperCase() === referrer.code?.trim().toUpperCase()
+  );
+  const paidApps = referredApps.filter((a) => a.payment_status === "Paid");
+
+  function exportCsv() {
+    const headers = ["Full Name", "Email", "Phone", "Track", "Payment Status", "Payment Ref", "Created At"];
+    const rows = referredApps.map((a) => [
+      a.full_name || "",
+      a.email || "",
+      a.phone || "",
+      a.track || "",
+      a.payment_status || "Unpaid",
+      a.payment_ref || "",
+      a.created_at ? new Date(a.created_at).toLocaleDateString() : "",
+    ]);
+    const csvContent = [headers, ...rows]
+      .map((e) => e.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `referrals_${referrer.code}_${new Date().toISOString().split("T")[0]}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-fade-in">
+      <div className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl space-y-5">
+        <div className="flex items-center justify-between border-b border-border pb-4">
+          <div>
+            <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+              <span>👥</span>
+              <span>Students Referred by {referrer.referrer_name} ({referrer.code})</span>
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {referredApps.length} total registered · {paidApps.length} confirmed paid
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {referredApps.length > 0 && (
+              <Button size="sm" variant="outline" onClick={exportCsv} className="text-xs">
+                📥 Export CSV
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={onClose}>
+              ✕
+            </Button>
+          </div>
+        </div>
+
+        {referredApps.length === 0 ? (
+          <div className="text-center py-12 text-muted-foreground text-sm space-y-2">
+            <p className="text-3xl">📭</p>
+            <p>No applicants have registered with the referral code <strong>{referrer.code}</strong> yet.</p>
+            <p className="text-xs">
+              Direct Referral Link: <code className="bg-muted px-2 py-0.5 rounded font-mono">https://www.uget-enrollment.online/?ref={referrer.code}</code>
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Full Name</TableHead>
+                  <TableHead>Track</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Phone</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {referredApps.map((a) => (
+                  <TableRow key={a.id}>
+                    <TableCell className="text-xs whitespace-nowrap">
+                      {a.created_at ? new Date(a.created_at).toLocaleDateString() : "—"}
+                    </TableCell>
+                    <TableCell className="font-semibold text-foreground whitespace-nowrap">
+                      {a.full_name}
+                    </TableCell>
+                    <TableCell className="text-xs whitespace-nowrap">{a.track}</TableCell>
+                    <TableCell className="text-xs whitespace-nowrap font-mono">{a.email}</TableCell>
+                    <TableCell className="text-xs whitespace-nowrap">{a.phone}</TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {a.payment_status === "Paid" ? (
+                        <span className="inline-flex items-center rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-400 border border-emerald-500/30">
+                          ✅ Paid
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full bg-yellow-500/20 px-2 py-0.5 text-[11px] font-bold text-yellow-400 border border-yellow-500/30">
+                          ⏳ Unpaid
+                        </span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ─── Main dashboard ───────────────────────────────────────────────────────────
 function AdminDashboard({ onLogout }: { onLogout: () => void }) {
   const [applications, setApplications] = useState<any[]>([]);
@@ -1354,6 +1472,10 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
   const [loading, setLoading] = useState(true);
   const [refName, setRefName] = useState("");
   const [refCode, setRefCode] = useState("");
+  const [customRefCode, setCustomRefCode] = useState("");
+  const [selectedReferrerDetail, setSelectedReferrerDetail] = useState<any | null>(null);
+  const [copiedRefCode, setCopiedRefCode] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<string>("paid_students");
   const [notifyApp, setNotifyApp] = useState<any | null>(null);
   const [selectedBioApp, setSelectedBioApp] = useState<any | null>(null);
   const [showBulk, setShowBulk] = useState(false);
@@ -1817,18 +1939,30 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
     );
   };
 
+  function copyReferralLink(code: string) {
+    const base = typeof window !== "undefined" && window.location.origin
+      ? (window.location.origin.includes("localhost") ? "https://www.uget-enrollment.online" : window.location.origin)
+      : "https://www.uget-enrollment.online";
+    const link = `${base}/?ref=${encodeURIComponent(code)}`;
+    navigator.clipboard.writeText(link);
+    setCopiedRefCode(code);
+    setTimeout(() => setCopiedRefCode(null), 2500);
+  }
+
   const generateReferral = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!refName || !supabase) return;
-    const randomHex = Math.floor(Math.random() * 65535)
-      .toString(16)
-      .toUpperCase()
-      .padStart(4, "0");
     const cleanName = refName
       .split(" ")[0]
       .replace(/[^a-zA-Z0-9]/g, "")
       .toUpperCase();
-    const code = `${cleanName}-${randomHex}`;
+    const randomHex = Math.floor(Math.random() * 65535)
+      .toString(16)
+      .toUpperCase()
+      .padStart(4, "0");
+    const code = customRefCode.trim()
+      ? customRefCode.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "")
+      : `${cleanName}-${randomHex}`;
     const { data, error } = await supabase
       .from("referral_codes")
       .insert({ referrer_name: refName, code })
@@ -1836,6 +1970,7 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
     if (!error && data) {
       setReferrals([data[0], ...referrals]);
       setRefName("");
+      setCustomRefCode("");
       setRefCode(code);
     } else {
       alert("Error generating referral code: " + (error?.message ?? "Unknown error"));
@@ -2290,6 +2425,14 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
         </Sheet>
       )}
 
+      {selectedReferrerDetail && (
+        <ReferrerDetailsModal
+          referrer={selectedReferrerDetail}
+          applications={applications}
+          onClose={() => setSelectedReferrerDetail(null)}
+        />
+      )}
+
       <Sheet open={showSettings} onOpenChange={setShowSettings}>
         <SheetContent className="w-full sm:max-w-md bg-card border-border overflow-y-auto">
           <SheetHeader className="mb-6">
@@ -2561,7 +2704,7 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
           </div>
         </div>
 
-        <Tabs defaultValue="paid_students" className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-4 flex flex-wrap h-auto gap-1 w-full">
             <TabsTrigger value="paid_students" className="text-xs sm:text-sm flex-1 min-w-[135px] font-bold text-emerald-400">
               🌟 Paid Students ({paid.length + pending.length})
@@ -2954,65 +3097,210 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
           {/* ── REFERRERS TAB ────────────────────────────────────────────── */}
           <TabsContent
             value="referrers"
-            className="border rounded-lg shadow-sm p-6 space-y-6"
+            className="border rounded-2xl shadow-sm p-5 sm:p-6 space-y-6"
           >
-            <div className="max-w-md space-y-4">
-              <h2 className="text-xl font-semibold">Generate New Referral Code</h2>
-              <form onSubmit={generateReferral} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="refname">Referrer Name</Label>
-                  <Input
-                    id="refname"
-                    placeholder="e.g. John Doe"
-                    value={refName}
-                    onChange={(e) => setRefName(e.target.value)}
-                    required
-                  />
+            {/* Blessed Featured Admin Referral Card */}
+            {(() => {
+              const blessedRef = referrals.find((r) => r.code?.toUpperCase() === "BLESSED");
+              const blessedApps = applications.filter((a) => a.referral_code?.trim().toUpperCase() === "BLESSED");
+              const blessedPaidApps = blessedApps.filter((a) => a.payment_status === "Paid");
+              const blessedLink = "https://www.uget-enrollment.online/?ref=BLESSED";
+
+              return (
+                <div className="rounded-2xl border-2 border-primary/50 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent p-5 sm:p-6 shadow-lg space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xl">🌟</span>
+                        <h3 className="text-lg font-extrabold text-foreground tracking-tight">
+                          Blessed — Official Admin Referral Link
+                        </h3>
+                        <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400 border border-emerald-500/30">
+                          Active & Tracking
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Share your personal link. Candidates who register with it are automatically tracked under your name and displayed here.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3 bg-card/70 border border-border/80 rounded-xl p-3 shrink-0">
+                      <div className="text-center px-2 border-r border-border/60">
+                        <div className="text-2xl font-black text-primary">
+                          {blessedApps.length}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
+                          Registered
+                        </div>
+                      </div>
+                      <div className="text-center px-2">
+                        <div className="text-2xl font-black text-emerald-400">
+                          {blessedPaidApps.length}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
+                          Paid
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                    <div className="flex-1 flex items-center gap-2 bg-background/90 rounded-xl border border-primary/30 px-3.5 py-2.5 text-xs font-mono select-all shadow-inner">
+                      <span className="text-muted-foreground select-none">🔗</span>
+                      <span className="truncate text-foreground font-bold">{blessedLink}</span>
+                    </div>
+                    <Button
+                      type="button"
+                      onClick={() => copyReferralLink("BLESSED")}
+                      className="shrink-0 font-bold gap-1.5"
+                    >
+                      {copiedRefCode === "BLESSED" ? "✓ Copied!" : "📋 Copy My Link"}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() =>
+                        setSelectedReferrerDetail(
+                          blessedRef || { referrer_name: "Blessed", code: "BLESSED" }
+                        )
+                      }
+                      className="shrink-0 font-bold gap-1.5 text-xs"
+                    >
+                      👥 View My People ({blessedApps.length})
+                    </Button>
+                  </div>
                 </div>
-                <Button type="submit">Generate Code</Button>
+              );
+            })()}
+
+            {/* Generate New Referral Link Form */}
+            <div className="max-w-xl space-y-4 rounded-xl border border-border/70 bg-card/40 p-5">
+              <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+                <span>➕</span> Generate Another Referral Code / Link
+              </h2>
+              <form onSubmit={generateReferral} className="space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="refname" className="text-xs">Referrer Full Name *</Label>
+                    <Input
+                      id="refname"
+                      placeholder="e.g. Samuel Okafor"
+                      value={refName}
+                      onChange={(e) => setRefName(e.target.value)}
+                      required
+                      className="text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="customcode" className="text-xs">
+                      Custom Code <span className="text-muted-foreground font-normal">(Optional)</span>
+                    </Label>
+                    <Input
+                      id="customcode"
+                      placeholder="e.g. VIP2026 (leave blank for auto)"
+                      value={customRefCode}
+                      onChange={(e) => setCustomRefCode(e.target.value)}
+                      className="text-xs font-mono uppercase"
+                    />
+                  </div>
+                </div>
+                <Button type="submit" size="sm" className="font-semibold">
+                  Generate Referral Link
+                </Button>
               </form>
               {refCode && (
-                <div className="p-4 bg-primary/10 rounded-lg mt-4 border border-primary/20">
-                  <p className="text-sm font-medium text-primary mb-1">Generated Code:</p>
-                  <p className="text-2xl font-mono">{refCode}</p>
+                <div className="p-3.5 bg-primary/10 rounded-xl mt-3 border border-primary/20 space-y-1 text-xs">
+                  <p className="font-semibold text-primary">✓ Referral Code Created:</p>
+                  <p className="text-base font-mono font-bold text-foreground">{refCode}</p>
+                  <p className="text-muted-foreground font-mono truncate">
+                    https://www.uget-enrollment.online/?ref={refCode}
+                  </p>
                 </div>
               )}
             </div>
 
-            <div className="pt-6 border-t">
-              <h2 className="text-xl font-semibold mb-4">Existing Referrers</h2>
-              <div className="overflow-x-auto whitespace-nowrap">
+            {/* Existing Referrers Table */}
+            <div className="pt-4 border-t border-border/60 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold text-foreground">All Referral Links ({referrals.length})</h2>
+              </div>
+              <div className="overflow-x-auto rounded-xl border border-border">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Date Created</TableHead>
-                      <TableHead>Name</TableHead>
+                      <TableHead>Referrer Name</TableHead>
                       <TableHead>Code</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
+                      <TableHead>Direct Link</TableHead>
+                      <TableHead className="text-center">Registered</TableHead>
+                      <TableHead className="text-center">Paid</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {referrals.map((ref, i) => (
-                      <TableRow key={i}>
-                        <TableCell>
-                          {new Date(ref.created_at).toLocaleDateString()}
-                        </TableCell>
-                        <TableCell>{ref.referrer_name}</TableCell>
-                        <TableCell className="font-mono">{ref.code}</TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => deleteReferral(ref.id)}
-                          >
-                            Delete
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {referrals.map((ref, i) => {
+                      const refApps = applications.filter(
+                        (a) => a.referral_code?.trim().toUpperCase() === ref.code?.trim().toUpperCase()
+                      );
+                      const paidCount = refApps.filter((a) => a.payment_status === "Paid").length;
+                      const link = `https://www.uget-enrollment.online/?ref=${ref.code}`;
+
+                      return (
+                        <TableRow key={ref.id || i}>
+                          <TableCell className="font-semibold text-foreground whitespace-nowrap">
+                            {ref.referrer_name}
+                          </TableCell>
+                          <TableCell className="font-mono font-bold text-primary whitespace-nowrap">
+                            {ref.code}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1.5 max-w-[280px]">
+                              <input
+                                readOnly
+                                value={link}
+                                className="text-[11px] font-mono bg-muted/70 px-2 py-1 rounded border border-border truncate flex-1 select-all"
+                              />
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => copyReferralLink(ref.code)}
+                                className="h-7 px-2 text-xs shrink-0 font-semibold"
+                              >
+                                {copiedRefCode === ref.code ? "✓ Copied" : "Copy"}
+                              </Button>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-center font-bold text-foreground">
+                            {refApps.length}
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <span className="inline-flex items-center rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-400">
+                              {paidCount} Paid
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-right whitespace-nowrap space-x-1">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => setSelectedReferrerDetail(ref)}
+                              className="h-8 text-xs font-semibold"
+                            >
+                              👥 View People ({refApps.length})
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => deleteReferral(ref.id)}
+                              className="h-8 text-xs"
+                            >
+                              Delete
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                     {referrals.length === 0 && !loading && (
                       <TableRow>
-                        <TableCell colSpan={4} className="text-center py-4">
+                        <TableCell colSpan={6} className="text-center py-6 text-muted-foreground text-xs">
                           No referrers generated yet.
                         </TableCell>
                       </TableRow>
