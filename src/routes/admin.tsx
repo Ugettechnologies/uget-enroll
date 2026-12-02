@@ -66,8 +66,6 @@ export const Route = createFileRoute("/admin")({
 });
 
 // ─── Cohort 2 Welcoming Email (Paid & Enrolled Learners) ──────────────────────
-const COHORT_2_WA_LINK = "https://chat.whatsapp.com/HRy8MCg1l42EMH6hvOtzOf";
-
 export function buildWelcomeCohort2EmailHtml(name: string | null, track?: string | null) {
   const displayName = name ?? "Cohort 2 Learner";
   const displayTrack = track ? `for <strong style="color:#06b6d4;">${track}</strong>` : "";
@@ -83,46 +81,32 @@ export function buildWelcomeCohort2EmailHtml(name: string | null, track?: string
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:40px auto;background:#130f26;border-radius:24px;overflow:hidden;border:1px solid rgba(124,58,237,0.3);box-shadow:0 20px 40px rgba(0,0,0,0.5);">
     <!-- Header Logo -->
     <tr>
-      <td style="padding:48px 36px 32px;background:linear-gradient(135deg,rgba(124,58,237,0.18) 0%,rgba(6,182,212,0.08) 100%);border-bottom:1px solid rgba(124,58,237,0.25);text-align:center;">
-        <img src="https://uget-enrollment.online/uget-logo.png" alt="Uget Technologies Logo" style="width:160px;max-width:100%;height:auto;display:inline-block;margin-bottom:12px;" />
-        <p style="margin:0;font-size:11px;font-weight:800;letter-spacing:0.35em;text-transform:uppercase;color:#06b6d4;">Academy · Cohort 2</p>
+      <td style="padding:44px 36px 28px;background:linear-gradient(135deg,rgba(124,58,237,0.2) 0%,rgba(6,182,212,0.1) 100%);border-bottom:1px solid rgba(124,58,237,0.25);text-align:center;">
+        <img src="https://uget-enrollment.online/uget-logo.png" alt="Uget Technologies Logo" style="width:155px;max-width:100%;height:auto;display:inline-block;margin-bottom:12px;" />
+        <p style="margin:0;font-size:11px;font-weight:800;letter-spacing:0.35em;text-transform:uppercase;color:#06b6d4;">Uget Academy · Cohort 2</p>
       </td>
     </tr>
     <!-- Content Body -->
     <tr>
-      <td style="padding:40px 36px 32px;">
-        <h2 style="margin:0 0 20px;font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;">Welcome to Uget Academy Cohort 2 🎉</h2>
-        
+      <td style="padding:36px 36px 28px;">
+        <h2 style="margin:0 0 18px;font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;">Welcome to Cohort 2! 🎉</h2>
+
         <p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#d0c8f0;">
           Hello <strong style="color:#ffffff;">${displayName}</strong>,
         </p>
 
         <p style="margin:0 0 16px;font-size:15px;line-height:1.7;color:#d0c8f0;">
-          Congratulations! Your registration and enrollment payment ${displayTrack} have been verified and confirmed.
+          Congratulations! Your enrollment payment ${displayTrack} has been received and verified — your seat in <strong style="color:#ffffff;">Uget Academy Cohort 2</strong> is officially confirmed.
         </p>
 
-        <p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:#d0c8f0;">
-          Your seat in <strong style="color:#ffffff;">Cohort 2</strong> is officially secured. We are excited to support you on your 12-week learning journey to master practical, industry-demanded tech skills.
-        </p>
-
-        <!-- Community WhatsApp CTA Box -->
-        <table width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(37,211,102,0.35);background:rgba(37,211,102,0.06);">
+        <!-- What Happens Next Box -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(6,182,212,0.35);background:rgba(6,182,212,0.06);">
           <tr>
-            <td style="padding:22px 24px;text-align:center;">
-              <p style="margin:0 0 8px;font-size:16px;font-weight:800;color:#25d366;">💬 Join Official Cohort 2 WhatsApp Group</p>
-              <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#d0c8f0;">
-                All class schedules, live sessions, project links, and mentor announcements will be shared inside the WhatsApp group. Join now to get ready for orientation!
+            <td style="padding:20px 24px;">
+              <p style="margin:0 0 8px;font-size:15px;font-weight:800;color:#06b6d4;">📌 What Happens Next</p>
+              <p style="margin:0;font-size:14px;line-height:1.7;color:#d0c8f0;">
+                We are thrilled to have you on board for this 12-week journey. <strong style="color:#ffffff;">More messages will be sent to you before the cohort begins</strong> with your orientation schedule, class timetable, and onboarding instructions.
               </p>
-              <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="margin:0 auto;">
-                <tr>
-                  <td align="center">
-                    <a href="${COHORT_2_WA_LINK}" target="_blank" style="display:inline-block;background:linear-gradient(135deg,#25d366 0%,#128c7e 100%);padding:14px 36px;font-family:Arial,sans-serif;font-size:14px;font-weight:800;color:#ffffff;text-decoration:none;letter-spacing:0.06em;text-transform:uppercase;border-radius:9999px;box-shadow:0 8px 24px rgba(37,211,102,0.35);">
-                      👉 Join WhatsApp Community
-                    </a>
-                  </td>
-                </tr>
-              </table>
-              <p style="margin:12px 0 0;font-size:12px;color:#8b80a8;">Or direct link: <a href="${COHORT_2_WA_LINK}" style="color:#06b6d4;">${COHORT_2_WA_LINK}</a></p>
             </td>
           </tr>
         </table>
@@ -132,18 +116,18 @@ export function buildWelcomeCohort2EmailHtml(name: string | null, track?: string
           <tr>
             <td style="padding:18px 24px;line-height:1.6;">
               <strong style="color:#ffffff;">Need Assistance?</strong><br/>
-              WhatsApp Support: <a href="https://wa.me/2348106175131" style="color:#06b6d4;font-weight:600;text-decoration:none;">+234 810 617 5131</a><br/>
+              Support Line: <a href="tel:+2348106175131" style="color:#06b6d4;font-weight:600;text-decoration:none;">+234 810 617 5131</a><br/>
               Email: <a href="mailto:ugettechnologies@gmail.com" style="color:#06b6d4;text-decoration:underline;">ugettechnologies@gmail.com</a>
             </td>
           </tr>
         </table>
 
-        <p style="margin:20px 0 32px;font-size:15px;line-height:1.7;color:#d0c8f0;">
-          We look forward to meeting you at orientation and seeing what you build!
+        <p style="margin:20px 0 28px;font-size:15px;line-height:1.7;color:#d0c8f0;">
+          Stay tuned for our next update — we look forward to building with you in Cohort 2!
         </p>
 
         <!-- Sign-off -->
-        <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid rgba(124,58,237,0.2);padding-top:24px;">
+        <table width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid rgba(124,58,237,0.2);padding-top:22px;">
           <tr>
             <td>
               <p style="margin:0;font-size:15px;line-height:1.7;color:#d0c8f0;">
@@ -158,7 +142,7 @@ export function buildWelcomeCohort2EmailHtml(name: string | null, track?: string
     </tr>
     <!-- Footer -->
     <tr>
-      <td style="padding:24px 36px;background:#090714;border-top:1px solid rgba(124,58,237,0.15);text-align:center;">
+      <td style="padding:22px 36px;background:#090714;border-top:1px solid rgba(124,58,237,0.15);text-align:center;">
         <p style="margin:0;font-size:12px;color:#635d7a;">© ${new Date().getFullYear()} Uget Academy / Uget Technologies. All rights reserved.</p>
       </td>
     </tr>
@@ -171,23 +155,20 @@ export function buildWelcomeCohort2EmailHtml(name: string | null, track?: string
 export function buildWelcomeCohort2EmailText(name: string | null, track?: string | null) {
   const displayName = name ?? "Cohort 2 Learner";
   const trackLine = track ? ` for ${track}` : "";
-  return `Subject: Welcome to Uget Academy Cohort 2 🎉 — Enrollment Confirmed
+  return `Subject: Welcome to Uget Academy Cohort 2 🎉 — Seat Confirmed
 
 Hello ${displayName},
 
-Congratulations! Your registration and enrollment payment of ₦3,148${trackLine} have been verified and confirmed.
+Congratulations! Your enrollment payment${trackLine} has been received and verified — your seat in Uget Academy Cohort 2 is officially confirmed.
 
-Your seat in Cohort 2 is officially secured. We are excited to support you on your 12-week learning journey!
-
-All class schedules, live sessions, project links, and mentor announcements will be shared inside our official WhatsApp community. Join now using the link below:
-
-👉 ${COHORT_2_WA_LINK}
-
-Once you join, our coordinators will direct you into your specialized learning channel.
+What Happens Next:
+We are thrilled to have you on board for this 12-week journey. More messages will be sent to you before the cohort begins with your orientation schedule, class timetable, and onboarding instructions.
 
 Need Assistance?
-WhatsApp Support: +234 810 617 5131
+Support Line: +234 810 617 5131
 Email: ugettechnologies@gmail.com
+
+Stay tuned for our next update — we look forward to building with you in Cohort 2!
 
 Warm regards,
 The Uget Academy Team
@@ -195,7 +176,7 @@ Uget Technologies`.trim();
 }
 
 export function getWelcomeCohort2WhatsAppMessage(app: any) {
-  return `Hello ${app.full_name},\n\n🎉 Congratulations and welcome to Uget Academy Cohort 2!\n\nYour registration and ₦3,148 enrollment fee for ${app.track} has been verified and confirmed.\n\nPlease join our official Cohort 2 WhatsApp community group using the link below. All class schedules, learning resources, and orientation details are shared there:\n\n👉 ${COHORT_2_WA_LINK}\n\nOnce you join, you will be directed into your track. See you inside!\n\nWarm regards,\nThe Uget Academy Team`;
+  return `Hello ${app.full_name} 🎉\n\nWelcome to Uget Academy Cohort 2! Your enrollment payment for ${app.track} is confirmed and your seat is secured.\n\nMore messages with your orientation schedule, class timetable, and onboarding instructions will be shared before the cohort starts.\n\nWarm regards,\nThe Uget Academy Team`;
 }
 
 // Aliases for compatibility
@@ -608,7 +589,7 @@ function NotifyModal({
     ? `${paymentUrl}&id=${app.id}`
     : `${paymentUrl}?id=${app.id}`;
 
-  const subject = `Welcome to Uget Academy Cohort 2 🎉 — Enrollment Confirmed`;
+  const subject = `Welcome to Uget Academy Cohort 2 🎉 — Seat Confirmed`;
   const html = buildWelcomeCohort2EmailHtml(app.full_name, app.track);
   const text = buildWelcomeCohort2EmailText(app.full_name, app.track);
   const waTextRaw = getWelcomeCohort2WhatsAppMessage(app);
@@ -719,10 +700,6 @@ function NotifyModal({
           <p>
             <span className="text-muted-foreground">Enrolled Status:</span>{" "}
             <strong className="text-emerald-400">Verified Paid (₦3,148)</strong>
-          </p>
-          <p>
-            <span className="text-muted-foreground">WhatsApp Group:</span>{" "}
-            <span className="text-primary font-mono text-xs break-all">{COHORT_2_WA_LINK}</span>
           </p>
         </div>
 
@@ -857,7 +834,7 @@ function BulkEmailModal({
 
     for (const app of activeTargets) {
       try {
-        const subject = `Welcome to Uget Academy Cohort 2 🎉 — Enrollment Confirmed`;
+        const subject = `Welcome to Uget Academy Cohort 2 🎉 — Seat Confirmed`;
         const html = buildWelcomeCohort2EmailHtml(app.full_name, app.track);
         const text = buildWelcomeCohort2EmailText(app.full_name, app.track);
 
@@ -1175,7 +1152,7 @@ function BulkEmailModal({
 
                 <div className="max-h-60 overflow-y-auto border border-border bg-card/30 rounded-xl divide-y divide-border/40">
                   {targets.map((app) => {
-                    const subject = `Welcome to Uget Academy Cohort 2 🎉 — Enrollment Confirmed`;
+                    const subject = `Welcome to Uget Academy Cohort 2 🎉 — Seat Confirmed`;
                     const text = buildWelcomeCohort2EmailText(app.full_name, app.track);
                     const mailto = `mailto:${app.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
                     return (
