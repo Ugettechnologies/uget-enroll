@@ -10,6 +10,9 @@ declare global {
       setup: (options: {
         key: string;
         email: string;
+        firstname?: string;
+        lastname?: string;
+        phone?: string;
         amount: number; // in kobo
         currency?: string;
         ref?: string;
@@ -74,6 +77,10 @@ export interface PaystackSuccessResponse {
 
 export interface PaystackPaymentParams {
   email: string;
+  firstName?: string;
+  lastName?: string;
+  fullName?: string;
+  phone?: string;
   amount: number; // in primary currency unit (e.g. Naira)
   publicKey?: string;
   reference?: string;
@@ -119,6 +126,10 @@ export function loadPaystackScript(): Promise<boolean> {
  */
 export async function payWithPaystack({
   email,
+  firstName,
+  lastName,
+  fullName,
+  phone,
   amount,
   publicKey,
   reference,
@@ -153,9 +164,19 @@ export async function payWithPaystack({
     paystack_env: currentMode,
   };
 
+  const nameParts = (fullName || "").trim().split(/\s+/).filter(Boolean);
+  const resolvedFirstName = firstName?.trim() || nameParts[0] || undefined;
+  const resolvedLastName =
+    lastName?.trim() ||
+    (nameParts.length > 1 ? nameParts.slice(1).join(" ") : undefined);
+  const resolvedPhone = phone?.trim() || undefined;
+
   const handler = window.PaystackPop.setup({
     key,
     email: email.trim().toLowerCase(),
+    ...(resolvedFirstName ? { firstname: resolvedFirstName } : {}),
+    ...(resolvedLastName ? { lastname: resolvedLastName } : {}),
+    ...(resolvedPhone ? { phone: resolvedPhone } : {}),
     amount: amountInKobo,
     currency,
     ref: payRef,

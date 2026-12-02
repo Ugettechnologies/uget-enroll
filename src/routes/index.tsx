@@ -284,6 +284,8 @@ function RegistrationPage() {
     try {
       await payWithPaystack({
         email: applicantPayload.email,
+        fullName: String(applicantPayload.full_name || ""),
+        phone: String(applicantPayload.phone || ""),
         amount: amountToCharge,
         currency: "NGN",
         metadata: {

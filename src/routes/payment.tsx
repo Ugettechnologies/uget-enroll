@@ -273,6 +273,8 @@ function PaymentPage() {
     try {
       await payWithPaystack({
         email: applicant.email,
+        fullName: applicant.full_name,
+        phone: applicant.phone,
         amount: payableAmount,
         currency: "NGN",
         metadata: {
