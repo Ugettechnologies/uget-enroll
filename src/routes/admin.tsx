@@ -679,7 +679,7 @@ function NotifyModal({
             onChange={(e) => setTemplateType(e.target.value as any)}
             className="w-full h-10 bg-background border border-border rounded-lg px-3 py-1 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-primary text-foreground transition-colors cursor-pointer hover:bg-background/80"
           >
-            <option value="welcome_cohort2">🎉 Welcome to Cohort 2 (Paid & Enrolled — WhatsApp Community Link)</option>
+            <option value="welcome_cohort2">🎉 Welcome to Cohort 2 (Paid &amp; Enrolled)</option>
           </select>
         </div>
 
@@ -795,18 +795,28 @@ function BulkEmailModal({
   onNotifiedBatch?: (ids: string[]) => void;
   notifiedApps?: Record<string, boolean>;
 }) {
+  const cohort2Paid = applications.filter(
+    (a) => a.cohort === "Cohort 2" && a.payment_status === "Paid",
+  );
   const unpaid = applications.filter(
     (a) => !a.payment_status || a.payment_status === "Unpaid",
   );
   const paid = applications.filter(
     (a) => a.payment_status === "Paid",
   );
-  const [target, setTarget] = useState<"all" | "unpaid" | "paid">("paid");
-  const targets = target === "all" ? applications : target === "paid" ? paid : unpaid;
+  const [target, setTarget] = useState<"cohort2_paid" | "paid" | "unpaid" | "all">("cohort2_paid");
+  const targets =
+    target === "cohort2_paid"
+      ? cohort2Paid
+      : target === "all"
+        ? applications
+        : target === "paid"
+          ? paid
+          : unpaid;
 
   const [templateType, setTemplateType] = useState<"welcome_cohort2">("welcome_cohort2");
 
-  const handleTargetChange = (newTarget: "all" | "unpaid" | "paid") => {
+  const handleTargetChange = (newTarget: "cohort2_paid" | "paid" | "unpaid" | "all") => {
     setTarget(newTarget);
   };
 
@@ -924,7 +934,7 @@ function BulkEmailModal({
     ? `${paymentUrl}&id=${previewApp.id || ""}`
     : `${paymentUrl}?id=${previewApp.id || ""}`;
 
-  const previewSubject = `Welcome to Uget Academy Cohort 2 🎉 — Enrollment Confirmed`;
+  const previewSubject = `Welcome to Uget Academy Cohort 2 🎉 — Seat Confirmed`;
   const previewText = buildWelcomeCohort2EmailText(previewApp.full_name, previewApp.track);
 
   return (
@@ -962,7 +972,29 @@ function BulkEmailModal({
             <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">
               1. Select Recipients
             </label>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button
+                type="button"
+                onClick={() => handleTargetChange("cohort2_paid")}
+                className={`rounded-xl border p-2.5 text-left text-sm transition-all ${target === "cohort2_paid"
+                  ? "border-emerald-500 bg-emerald-500/15 text-foreground"
+                  : "border-border bg-card/45 text-muted-foreground hover:border-border/80"
+                  }`}
+              >
+                <div className="font-semibold text-xs">⚡ Cohort 2 Paid</div>
+                <div className="text-[10px] mt-0.5 text-emerald-400 font-medium">{cohort2Paid.length} students</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleTargetChange("paid")}
+                className={`rounded-xl border p-2.5 text-left text-sm transition-all ${target === "paid"
+                  ? "border-primary bg-primary/10 text-foreground"
+                  : "border-border bg-card/45 text-muted-foreground hover:border-border/80"
+                  }`}
+              >
+                <div className="font-semibold text-xs">All Paid</div>
+                <div className="text-[10px] mt-0.5 text-muted-foreground">{paid.length} students</div>
+              </button>
               <button
                 type="button"
                 onClick={() => handleTargetChange("unpaid")}
@@ -976,24 +1008,13 @@ function BulkEmailModal({
               </button>
               <button
                 type="button"
-                onClick={() => handleTargetChange("paid")}
-                className={`rounded-xl border p-2.5 text-left text-sm transition-all ${target === "paid"
-                  ? "border-primary bg-primary/10 text-foreground"
-                  : "border-border bg-card/45 text-muted-foreground hover:border-border/80"
-                  }`}
-              >
-                <div className="font-semibold text-xs">Paid only</div>
-                <div className="text-[10px] mt-0.5 text-muted-foreground">{paid.length} students</div>
-              </button>
-              <button
-                type="button"
                 onClick={() => handleTargetChange("all")}
                 className={`rounded-xl border p-2.5 text-left text-sm transition-all ${target === "all"
                   ? "border-primary bg-primary/10 text-foreground"
                   : "border-border bg-card/45 text-muted-foreground hover:border-border/80"
                   }`}
               >
-                <div className="font-semibold text-xs">All</div>
+                <div className="font-semibold text-xs">All Records</div>
                 <div className="text-[10px] mt-0.5 text-muted-foreground">{applications.length} students</div>
               </button>
             </div>
@@ -1012,7 +1033,7 @@ function BulkEmailModal({
               onChange={(e) => setTemplateType(e.target.value as any)}
               className="w-full h-10 bg-background border border-border rounded-xl px-3 py-1 text-sm font-medium focus:outline-none focus:ring-1 focus:ring-primary text-foreground transition-colors cursor-pointer hover:bg-background/80"
             >
-              <option value="welcome_cohort2">🎉 Welcome to Cohort 2 (Paid & Enrolled — WhatsApp Community Link)</option>
+              <option value="welcome_cohort2">🎉 Welcome to Cohort 2 (Paid &amp; Enrolled)</option>
             </select>
           </div>
         )}
