@@ -95,7 +95,7 @@ export function formatBioForAcademy(student: StudentBioRecord) {
       phone: student.emergency_phone || null,
     },
     enrollment_details: {
-      cohort: "Cohort 1",
+      cohort: student.cohort || "Cohort 1",
       referral_code: student.referral_code || null,
       heard_from: student.heard_from || null,
       signature: student.signature || null,

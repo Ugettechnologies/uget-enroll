@@ -1844,17 +1844,32 @@ function AdminDashboard({ onLogout }: { onLogout: () => void }) {
         }
       }
 
+      const COHORT_2_START_MS = Date.UTC(2026, 10, 1); // Nov 1, 2026 (0-indexed month: 10 = Nov)
+      const isCohort2Date = (dateStr?: string | null) => {
+        if (!dateStr) return false;
+        const ms = new Date(dateStr).getTime();
+        return !Number.isNaN(ms) && ms >= COHORT_2_START_MS;
+      };
+
       if (appsRes.data) {
         const mapped = appsRes.data.map((app: any) => {
           const p = paymentsMap.get(app.id) || (Array.isArray(app.payments) ? app.payments[0] : app.payments);
+          const paymentStatus = p?.payment_status || app.payment_status || "Unpaid";
+          const paymentDate = p?.payment_date || app.payment_date || null;
+          const resolvedCohort =
+            app.cohort ||
+            (paymentStatus === "Paid" && (isCohort2Date(paymentDate) || isCohort2Date(app.created_at))
+              ? "Cohort 2"
+              : "Cohort 1");
+
           return {
             ...app,
             payment_id: p?.id || null,
-            cohort: app.cohort || "Cohort 1",
-            payment_status: p?.payment_status || app.payment_status || "Unpaid",
+            cohort: resolvedCohort,
+            payment_status: paymentStatus,
             payment_sender: p?.payment_sender || app.payment_sender || null,
             payment_amount: p?.payment_amount ?? app.payment_amount ?? null,
-            payment_date: p?.payment_date || app.payment_date || null,
+            payment_date: paymentDate,
             payment_ref: p?.payment_ref || app.payment_ref || null,
           };
         });
