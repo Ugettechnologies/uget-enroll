@@ -287,6 +287,7 @@ function RegistrationPage() {
         amount: amountToCharge,
         currency: "NGN",
         metadata: {
+          applicant_payload: applicantPayload,
           custom_fields: [
             { display_name: "Full Name", variable_name: "full_name", value: applicantPayload.full_name },
             { display_name: "Track", variable_name: "track", value: applicantPayload.track },
